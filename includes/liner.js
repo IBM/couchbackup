@@ -13,7 +13,7 @@
 // limitations under the License.
 
 const { createInterface } = require('node:readline');
-const { Duplex, PassThrough, Transform } = require('node:stream');
+const { Duplex, Transform } = require('node:stream');
 const debug = require('debug');
 /**
  * A Duplex stream that converts the input stream to a stream
@@ -38,7 +38,7 @@ class Liner extends Duplex {
   // Buffer of processed lines
   lines = [];
 
-  constructor(sanitize = false) {
+  constructor() {
     // Configuration of this Duplex:
     // objectMode: false on the writable input (file chunks), true on the readable output (line objects)
     // The readableHighWaterMark controls the number of lines buffered after this implementation calls
@@ -47,22 +47,18 @@ class Liner extends Duplex {
     // we don't bottleneck here even without a large buffer.
     super({ readableObjectMode: true, readableHighWaterMark: 0, writableObjectMode: false });
     // Set up the stream of bytes that will be processed to lines.
-    if (sanitize) {
-      // Handle unescaped unicode "newlines" by escaping them before passing to readline
-      this.inStream = new Transform({
-        objectMode: false,
-        transform(chunk, encoding, callback) {
-          try {
-            this.push(chunk.toString('utf-8').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029'), 'utf-8');
-            callback();
-          } catch (e) {
-            callback(e);
-          }
+    // Handle unescaped unicode "newlines" by escaping them before passing to readline
+    this.inStream = new Transform({
+      objectMode: false,
+      transform(chunk, encoding, callback) {
+        try {
+          this.push(chunk.toString('utf-8').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029'), 'utf-8');
+          callback();
+        } catch (e) {
+          callback(e);
         }
-      });
-    } else {
-      this.inStream = new PassThrough({ objectMode: false });
-    }
+      }
+    });
     // if there is an error destroy this Duplex with it
     this.inStream.on('error', e => this.destroy(e));
     // Built-in readline interface over the inStream
