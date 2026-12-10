@@ -30,7 +30,7 @@ describe(u.scenario('Concurrent database backups', params), function() {
 
     const checkForEmptyBatches = async function(fileName) {
       assert.ok(await fs.createReadStream(fileName) // backup file
-        .pipe(new Liner(true)) // split to lines
+        .pipe(new Liner()) // split to lines
         .map(linerLine => JSON.parse(linerLine.line)) // parse JSON
         .filter(parsedJson => Array.isArray(parsedJson)) // we want batches so filter to arrays
         // Note: Empty batch arrays indicate that the running backup is
