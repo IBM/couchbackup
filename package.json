@@ -23,7 +23,7 @@
     "node": "^22 || ^24 || ^26.13.0"
   },
   "dependencies": {
-    "@ibm-cloud/cloudant": "0.12.29",
+    "@ibm-cloud/cloudant": "0.12.30",
     "commander": "15.1.0",
     "debug": "4.4.3"
   },
